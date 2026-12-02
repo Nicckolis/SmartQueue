@@ -26,6 +26,9 @@ You should see six tables and the `combined_waiting_line` view. Type `exit` to r
 
 ### 2. Start the app
 
+Run `composer install` first to install dependencies, including Dompdf for report downloads.
+Enable the PHP `mbstring` and `dom` extensions alongside `pdo_mysql`.
+
 In the terminal where you’ll run PHP, set:
 
 ```sh
@@ -43,3 +46,12 @@ php -S localhost:8000
 Open [QueueSmart Login](http://localhost:8000/Login/queue-login.html).
 
 To run the tests, use `composer install` and follow the [queue test instructions](tests/queue/README.md).
+
+## Administrator reports
+
+Choose **Reports** in the admin navigation to review users and their queue
+history, service activity, and queue usage statistics. Filter by join date or
+service, then export summary, users, services, or history as PDF. Only signed-in
+administrators can access report data and exports. See the
+[reporting guide](tests/reports/README.md) for metric definitions, API details,
+and testing instructions.

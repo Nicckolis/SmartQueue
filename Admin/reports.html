@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QueueSmart - Reports</title>
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="reports.css">
+    <script type="module" src="reports.js"></script>
+</head>
+<body>
+    <h1>Queue<span class="smart">Smart</span></h1>
+    <h2>Reports</h2>
+    <nav aria-label="Administrator navigation">
+        <a href="admin-dashboard.html">Admin Dashboard</a>
+        <a href="../ServiceManagement/service-management.html">Service Management</a>
+        <a href="queue-management.html">Queue Management</a>
+        <a href="user-management.html">User Management</a>
+        <a href="reports.html" aria-current="page">Reports</a>
+    </nav>
+    <main>
+        <form id="report-filters" class="admin-box report-box">
+            <h3>Generate a report</h3>
+            <p>Review queue participation, service activity, and recorded wait times.</p>
+            <fieldset id="filter-fields" disabled>
+                <legend>Filter visits by their join date and service</legend>
+                <div class="filter-grid">
+                    <label>From date <input type="date" name="from" id="report-from"></label>
+                    <label>To date <input type="date" name="to" id="report-to"></label>
+                    <label>Service <select name="serviceId" id="report-service"><option value="">All services</option></select></label>
+                </div>
+                <button type="submit">Generate report</button>
+                <button type="button" id="reset-filters">Reset filters</button>
+            </fieldset>
+            <p>Leave dates blank for all time. Both dates are inclusive and use the queue server's recorded time.</p>
+        </form>
+        <p id="message" role="status" aria-live="polite">Loading reports…</p>
+        <div id="report-results" hidden>
+            <p id="report-context"></p>
+            <section class="admin-box report-box" aria-labelledby="summary-heading">
+                <div class="section-heading"><h3 id="summary-heading">Queue usage statistics</h3><button type="button" data-export="summary">Export summary PDF</button></div>
+                <dl id="report-stats" class="stats-grid"></dl>
+                <p>Average wait = time from joining to being marked served, for served visits only. A dash means no served visits. Repeat visits count separately; unique users count once.</p>
+                <p>Waiting and other outcomes show each matching visit's current status, not its status at the end of the selected dates.</p>
+            </section>
+            <section class="admin-box report-box" aria-labelledby="users-heading">
+                <div class="section-heading"><h3 id="users-heading">Users and customers</h3><button type="button" data-export="users">Export users PDF</button></div>
+                <p>All registered accounts, including accounts with no visits matching these filters.</p>
+                <div class="table-container" tabindex="0" aria-label="Users report"><table>
+                    <thead><tr><th scope="col">User ID</th><th scope="col">Username</th><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Visits</th><th scope="col">Served</th><th scope="col">Waiting</th><th scope="col">Left</th><th scope="col">Removed</th><th scope="col">No-show</th><th scope="col">Avg. wait (min)</th></tr></thead>
+                    <tbody id="report-users"></tbody>
+                </table></div>
+            </section>
+            <section class="admin-box report-box" aria-labelledby="services-heading">
+                <div class="section-heading"><h3 id="services-heading">Service details and queue activity</h3><button type="button" data-export="services">Export services PDF</button></div>
+                <div class="table-container" tabindex="0" aria-label="Service activity report"><table>
+                    <thead><tr><th scope="col">Service</th><th scope="col">Description</th><th scope="col">Duration (min)</th><th scope="col">Priority</th><th scope="col">Queue</th><th scope="col">Visits</th><th scope="col">Served</th><th scope="col">Waiting</th><th scope="col">Left</th><th scope="col">Removed</th><th scope="col">No-show</th><th scope="col">Avg. wait (min)</th></tr></thead>
+                    <tbody id="report-services"></tbody>
+                </table></div>
+            </section>
+            <section class="admin-box report-box" aria-labelledby="history-heading">
+                <div class="section-heading"><h3 id="history-heading">Customer queue participation history</h3><button type="button" data-export="history">Export history PDF</button></div>
+                <p id="history-count"></p>
+                <div class="table-container" tabindex="0" aria-label="Queue participation history"><table>
+                    <thead><tr><th scope="col">Visit ID</th><th scope="col">User</th><th scope="col">Name</th><th scope="col">Service</th><th scope="col">Outcome</th><th scope="col">Joined at</th><th scope="col">Completed at</th><th scope="col">Wait (min)</th></tr></thead>
+                    <tbody id="report-history"></tbody>
+                </table></div>
+                <p>PDF downloads generate fresh data using the displayed report filters. N/A wait values mean the visit was not served. Names and service details reflect their current values.</p>
+            </section>
+        </div>
+    </main>
+    <p><a href="../logout.html">Logout</a></p>
+</body>
+</html>

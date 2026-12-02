@@ -1,5 +1,8 @@
 {
     "require-dev": {
         "phpunit/phpunit": "^12.5"
+    },
+    "require": {
+        "dompdf/dompdf": "^3.1"
     }
 }
