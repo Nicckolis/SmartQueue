@@ -42,11 +42,69 @@ async function refreshCurrentQueue() {
     }
 }
 
-window.addEventListener("focus", refreshCurrentQueue);
+const availableServicesList = document.getElementById("available-services-list");
+let latestServicesRequest = 0;
+
+function serviceListItem(text) {
+    const item = document.createElement("li");
+    item.textContent = text;
+    return item;
+}
+
+async function refreshAvailableServices() {
+    const requestId = ++latestServicesRequest;
+    const items = document.createDocumentFragment();
+    let response;
+
+    try {
+        response = await fetch("../Backend/available-services.php", {
+            credentials: "same-origin",
+            cache: "no-store"
+        });
+
+        if (!response.ok) throw new Error("Service request failed.");
+
+        const { services } = await response.json();
+        if (!Array.isArray(services)) throw new Error("Invalid service list.");
+
+        for (const { name, estimatedWaitMinutes } of services) {
+            if (typeof name !== "string" ||
+                !Number.isSafeInteger(estimatedWaitMinutes) ||
+                estimatedWaitMinutes < 0) {
+                throw new Error("Invalid service details.");
+            }
+
+            const unit = estimatedWaitMinutes === 1 ? "minute" : "minutes";
+            items.append(serviceListItem(
+                `${name} — ${estimatedWaitMinutes} ${unit} estimated wait`
+            ));
+        }
+
+        if (services.length === 0) {
+            items.append(serviceListItem("No services are open right now."));
+        }
+    } catch {
+        const message = response?.status === 401
+            ? "Please log in to see available services."
+            : "Could not load available services. Refresh to try again.";
+        items.replaceChildren(serviceListItem(message));
+    }
+
+    if (requestId === latestServicesRequest) {
+        availableServicesList.replaceChildren(items);
+    }
+}
+
+function refreshDashboard() {
+    refreshCurrentQueue();
+    refreshAvailableServices();
+}
+
+window.addEventListener("focus", refreshDashboard);
 window.addEventListener("pageshow", event => {
-    if (event.persisted) refreshCurrentQueue();
+    if (event.persisted) refreshDashboard();
 });
-refreshCurrentQueue();
+refreshDashboard();
 
 const notificationList = document.getElementById("notification-list");
 const markAllButton = document.getElementById("mark-all-notifications");
