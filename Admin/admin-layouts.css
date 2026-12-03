@@ -1,0 +1,123 @@
+.management-layout {
+    width: calc(100% - 32px);
+    max-width: 1150px;
+    margin: 24px auto;
+    text-align: left;
+}
+
+.management-layout .management-panel {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+    padding: 28px;
+    text-align: left;
+}
+
+.panel-heading { text-align: center; margin-bottom: 24px; }
+.panel-heading h3 { margin: 0 0 10px; font-size: 1.8rem; }
+.panel-heading p { margin: 6px 0; line-height: 1.5; }
+.management-layout .page-message { text-align: center; line-height: 1.5; overflow-wrap: anywhere; }
+.page-message:empty { display: none; }
+.management-panel .panel-message { padding: 12px; border: 1px solid #ffffff80; border-radius: 8px; }
+.management-panel .panel-message:empty { display: none; }
+.panel-note { margin: 20px 0 0; line-height: 1.5; font-size: 0.9rem; text-align: center; }
+.panel-summary { text-align: center; font-weight: bold; margin: 18px 0; }
+
+.management-layout .table-container { max-width: 100%; }
+.management-table { border-collapse: collapse; width: 100%; min-width: 620px; margin-top: 8px; }
+.management-table th, .management-table td {
+    padding: 16px 12px;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid #ffffff55;
+}
+.management-table thead th { border-bottom: 2px solid #ffffffbb; }
+.management-table .numeric { text-align: center; }
+.management-table .name-cell { overflow-wrap: anywhere; }
+.management-table tbody tr:hover { background-color: #ffffff08; }
+.management-table .empty-cell { text-align: center; padding: 28px 12px; }
+
+.management-layout .status-badge {
+    display: inline-block;
+    min-width: 54px;
+    padding: 4px 10px;
+    border: 1px solid #ffffffbb;
+    border-radius: 8px;
+    color: white;
+    text-align: center;
+    font-size: 0.9rem;
+    font-weight: bold;
+    white-space: nowrap;
+}
+.management-layout .status-badge.is-filled { color: #60002e; background: white; }
+.management-layout button {
+    min-height: 42px;
+    border: 1px solid #e0cbd5;
+    border-radius: 6px;
+    padding: 9px 14px;
+    margin: 0;
+    background: white;
+    color: #60002e;
+    font: inherit;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.management-layout button:hover:not(:disabled) { background: #f3dfe8; }
+.management-layout button:disabled { opacity: 0.6; }
+.management-layout button[hidden] { display: none; }
+.management-layout button:focus-visible,
+.management-layout input:focus-visible,
+.management-layout select:focus-visible,
+.management-layout textarea:focus-visible,
+.management-layout .table-container:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+.management-layout .delete-button { color: #a01224; }
+.delete-button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; vertical-align: -3px; margin-right: 5px; }
+
+.queue-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 18px; }
+.queue-toolbar p { margin: 0; font-weight: bold; font-size: 1.15rem; }
+.queue-toolbar #serve-next { padding: 12px 22px; }
+.next-in-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 16px; margin-bottom: 12px; background: #ffffff20; border-radius: 10px; }
+.next-in-line[hidden] { display: none; }
+.next-in-line .next-label { font-size: 0.8rem; letter-spacing: 0.05em; font-weight: bold; }
+#next-user { font-weight: bold; }
+.management-table tr.is-next { background: #ffffff18; }
+.position-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px; border: 1px solid white; border-radius: 50%; }
+
+.user-filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin: 0 auto 20px; max-width: 750px; }
+.user-filters label { flex: 1 1 210px; font-size: 0.9rem; }
+.user-filters label:first-child { flex-grow: 2; }
+.user-filters input, .user-filters select,
+.management-layout #service-form input,
+.management-layout #service-form textarea,
+.management-layout #service-form select {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    min-height: 44px;
+    padding: 10px 12px;
+    margin: 7px 0 0;
+    border: 1px solid #d8c7cf;
+    border-radius: 6px;
+    background: white;
+    color: #25232a;
+    font: inherit;
+}
+#user-count { font-size: 0.9rem; text-align: center; }
+
+.services-layout { max-width: 1400px; }
+.service-columns { display: grid; grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.4fr); gap: 20px; align-items: start; }
+.management-layout #service-form label { display: block; margin: 0; line-height: 1.4; }
+.management-layout #service-form > label { margin-top: 18px; }
+.management-layout #service-form textarea { min-height: 110px; resize: vertical; }
+.service-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; }
+.service-form-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 24px; }
+.management-layout #service-form button { margin: 0; }
+.service-name { display: block; font-weight: bold; overflow-wrap: anywhere; }
+.service-description { display: block; margin-top: 6px; font-size: 0.85rem; line-height: 1.4; overflow-wrap: anywhere; }
+.services-layout .management-table { min-width: 580px; }
+.services-layout .management-table th, .services-layout .management-table td { padding: 16px 8px; }
+.services-layout .name-cell { min-width: 170px; }
+.admin-footer { margin: 24px auto 32px; text-align: center; }
+.admin-footer a { color: #60002e; font-weight: bold; }

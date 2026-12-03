@@ -19,7 +19,6 @@
 .report-box tbody tr:nth-child(even) { background: #ffffff0a; }
 .report-box p { line-height: 1.5; }
 #report-context { margin: 20px auto; max-width: 1000px; padding: 0 16px; }
-nav a[aria-current="page"] { font-weight: bold; text-decoration-thickness: 3px; }
 @media (max-width: 600px) {
     .report-box { padding: 14px; border-radius: 16px; }
     .section-heading { justify-content: center; }

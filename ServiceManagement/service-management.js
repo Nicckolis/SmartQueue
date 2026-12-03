@@ -20,6 +20,7 @@ function resetForm() {
     form.reset();
     editingServiceId = null;
     document.getElementById("form-title").textContent = "Create Service";
+    document.getElementById("form-description").textContent = "Add a service and its queue.";
     document.getElementById("save-service").textContent = "Create Service";
     document.getElementById("cancel-edit").hidden = true;
 }
@@ -27,17 +28,41 @@ function resetForm() {
 function renderServices() {
     list.replaceChildren();
     if (services.length === 0) {
-        const item = document.createElement("li");
-        item.textContent = "No services yet. Create one above.";
+        const item = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 5;
+        cell.className = "empty-cell";
+        cell.textContent = "No services yet. Use the form to create one.";
+        item.appendChild(cell);
         list.appendChild(item);
     }
     for (const service of services) {
-        const item = document.createElement("li");
-        const details = document.createElement("p");
-        details.textContent = `${service.name} — ${service.description} | ${service.expectedDuration} minutes | Priority: ${service.priority} | ${service.isOpen ? "Open" : "Closed"}`;
+        const item = document.createElement("tr");
+        const details = document.createElement("td");
+        details.className = "name-cell";
+        const name = document.createElement("span");
+        name.className = "service-name";
+        name.textContent = service.name;
+        const description = document.createElement("span");
+        description.className = "service-description";
+        description.textContent = service.description;
+        details.append(name, description);
+        item.appendChild(details);
+        for (const value of [`${service.expectedDuration} min`, service.priority[0].toUpperCase() + service.priority.slice(1)]) {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            item.appendChild(cell);
+        }
+        const statusCell = document.createElement("td");
+        const status = document.createElement("span");
+        status.className = `status-badge${service.isOpen ? " is-filled" : ""}`;
+        status.textContent = service.isOpen ? "Open" : "Closed";
+        statusCell.appendChild(status);
+        item.appendChild(statusCell);
         const edit = document.createElement("button");
         edit.type = "button";
         edit.textContent = "Edit";
+        edit.setAttribute("aria-label", `Edit ${service.name}`);
         edit.addEventListener("click", () => {
             if (busy) return;
             editingServiceId = service.id;
@@ -46,12 +71,15 @@ function renderServices() {
             durationInput.value = service.expectedDuration;
             priorityInput.value = service.priority;
             document.getElementById("form-title").textContent = "Edit Service";
+            document.getElementById("form-description").textContent = `Update ${service.name}.`;
             document.getElementById("save-service").textContent = "Save Changes";
             document.getElementById("cancel-edit").hidden = false;
             message.textContent = "";
             nameInput.focus();
         });
-        item.append(details, edit);
+        const actionsCell = document.createElement("td");
+        actionsCell.appendChild(edit);
+        item.appendChild(actionsCell);
         list.appendChild(item);
     }
 }

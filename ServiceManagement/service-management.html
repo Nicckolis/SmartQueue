@@ -9,57 +9,87 @@
     <link rel="stylesheet" href="../Admin/admin.css">
     <script src="../auth.js"></script>
     <script type="module" src="service-management.js"></script>
+    <link rel="stylesheet" href="../Admin/admin-layouts.css">
 </head>
 <body>
     <h1>Queue<span class="smart">Smart</span></h1>
     <h2>Service Management</h2>
 
-    <nav>
-    <a href="../Admin/admin-dashboard.html">Admin Dashboard</a>
-    <a href="service-management.html">Service Management</a>
-    <a href="../Admin/queue-management.html">Queue Management</a>
-    <a href="../Admin/user-management.html">User Management</a>
-    <a href="../Admin/reports.html">Reports</a>
-</nav>
+    <nav class="admin-nav" aria-label="Administrator navigation">
+        <a href="../Admin/admin-dashboard.html">
+            <svg aria-hidden="true" focusable="false"><use href="../Admin/admin-icons.svg#dashboard"></use></svg>
+            <span>Admin Dashboard</span>
+        </a>
+        <a href="service-management.html" aria-current="page">
+            <svg aria-hidden="true" focusable="false"><use href="../Admin/admin-icons.svg#services"></use></svg>
+            <span>Service Management</span>
+        </a>
+        <a href="../Admin/queue-management.html">
+            <svg aria-hidden="true" focusable="false"><use href="../Admin/admin-icons.svg#queue"></use></svg>
+            <span>Queue Management</span>
+        </a>
+        <a href="../Admin/user-management.html">
+            <svg aria-hidden="true" focusable="false"><use href="../Admin/admin-icons.svg#users"></use></svg>
+            <span>User Management</span>
+        </a>
+        <a href="../Admin/reports.html">
+            <svg aria-hidden="true" focusable="false"><use href="../Admin/admin-icons.svg#reports"></use></svg>
+            <span>Reports</span>
+        </a>
+    </nav>
 
-    <p id="message" role="status"></p>
-
-    <form id="service-form" class="admin-box">
-        <h3 id="form-title">Create Service</h3>
-
-        <label for="service-name">Service Name:</label>
-        <input type="text" id="service-name"
-               maxlength="100" required>
-
-        <label for="service-description">Description:</label>
-        <textarea id="service-description" maxlength="1000" required></textarea>
-
-        <label for="service-duration">
-            Expected Duration (minutes):
-        </label>
-        <input type="number" id="service-duration"
-               min="1" step="1" required>
-
-        <label for="service-priority">Priority Level:</label>
-        <select id="service-priority" required>
-            <option value="low">Low</option>
-            <option value="medium">Medium</option>
-            <option value="high">High</option>
-        </select>
-
-        <button type="submit" id="save-service">
-            Create Service
-        </button>
-
-        <button type="button" id="cancel-edit" hidden>
-            Cancel Edit
-        </button>
-    </form>
-
-    <section class="admin-box">
-        <h3>Services</h3>
-        <ul id="service-list"></ul>
-    </section>
-    <a href="../logout.html">Logout</a>
+    <main class="management-layout services-layout">
+        <p id="message" class="page-message" role="status"></p>
+        <div class="service-columns">
+            <form id="service-form" class="admin-box management-panel">
+                <header class="panel-heading">
+                    <h3 id="form-title">Create Service</h3>
+                    <p id="form-description">Add a service and its queue.</p>
+                </header>
+                <label for="service-name">Service name
+                    <input type="text" id="service-name" maxlength="100" placeholder="Enter service name" required>
+                </label>
+                <label for="service-description">Description
+                    <textarea id="service-description" maxlength="1000" placeholder="Describe the service" required></textarea>
+                </label>
+                <div class="service-form-row">
+                    <label for="service-duration">Duration (min)
+                        <input type="number" id="service-duration" min="1" step="1" value="15" required>
+                    </label>
+                    <label for="service-priority">Priority
+                        <select id="service-priority" required>
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="service-form-actions">
+                    <button type="submit" id="save-service">Create Service</button>
+                    <button type="button" id="cancel-edit" hidden>Cancel Edit</button>
+                </div>
+            </form>
+            <section class="admin-box management-panel" aria-labelledby="services-heading">
+                <header class="panel-heading">
+                    <h3 id="services-heading">Services</h3>
+                    <p>Review service details or select Edit to update them.</p>
+                </header>
+                <div class="table-container" role="region" aria-label="Service details" tabindex="0">
+                    <table class="management-table">
+                        <thead><tr>
+                            <th scope="col">Service</th>
+                            <th scope="col">Duration</th>
+                            <th scope="col">Priority</th>
+                            <th scope="col">Queue</th>
+                            <th scope="col">Action</th>
+                        </tr></thead>
+                        <tbody id="service-list"></tbody>
+                    </table>
+                </div>
+                <p class="panel-note">Open or close queues from the Admin Dashboard.</p>
+            </section>
+        </div>
+    </main>
+    <footer class="admin-footer"><a href="../logout.html">Logout</a></footer>
 </body>
 </html>

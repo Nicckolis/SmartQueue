@@ -9,38 +9,80 @@
     <link rel="stylesheet" href="admin.css">
     <script src="../auth.js" defer></script>
     <script src="user-management.js" defer></script>
+    <link rel="stylesheet" href="admin-layouts.css">
 </head>
 <body>
     <h1>Queue<span class="smart">Smart</span></h1>
     <h2>User Management</h2>
 
-    <nav>
-        <a href="admin-dashboard.html">Admin Dashboard</a>
-        <a href="../ServiceManagement/service-management.html">Service Management</a>
-        <a href="queue-management.html">Queue Management</a>
-        <a href="user-management.html">User Management</a>
-        <a href="reports.html">Reports</a>
+    <nav class="admin-nav" aria-label="Administrator navigation">
+        <a href="admin-dashboard.html">
+            <svg aria-hidden="true" focusable="false"><use href="../Admin/admin-icons.svg#dashboard"></use></svg>
+            <span>Admin Dashboard</span>
+        </a>
+        <a href="../ServiceManagement/service-management.html">
+            <svg aria-hidden="true" focusable="false"><use href="../Admin/admin-icons.svg#services"></use></svg>
+            <span>Service Management</span>
+        </a>
+        <a href="queue-management.html">
+            <svg aria-hidden="true" focusable="false"><use href="../Admin/admin-icons.svg#queue"></use></svg>
+            <span>Queue Management</span>
+        </a>
+        <a href="user-management.html" aria-current="page">
+            <svg aria-hidden="true" focusable="false"><use href="../Admin/admin-icons.svg#users"></use></svg>
+            <span>User Management</span>
+        </a>
+        <a href="reports.html">
+            <svg aria-hidden="true" focusable="false"><use href="../Admin/admin-icons.svg#reports"></use></svg>
+            <span>Reports</span>
+        </a>
     </nav>
 
-    <p id="userManageError"></p>
-
-    <template id="user-card">
-        <section class="user">
-            <h3 class="username"></h3>
-            <p>Role: <span class="role"></span></p>
-            <div class="actions">
-                <button type="button" data-action="delete">Delete</button>
-                <button type="button" data-action="promote">Promote to Admin</button>
-                <button type="button" data-action="demote">Demote to User</button>
+    <main class="management-layout">
+        <section class="admin-box management-panel" aria-labelledby="accounts-heading">
+            <header class="panel-heading">
+                <h3 id="accounts-heading">Accounts</h3>
+                <p>View user roles and manage account access.</p>
+            </header>
+            <div class="user-filters">
+                <label>Search by username
+                    <input type="search" id="user-search" placeholder="Search by username" autocomplete="off" disabled>
+                </label>
+                <label>Filter by role
+                    <select id="user-role-filter" disabled>
+                        <option value="all">All roles</option>
+                        <option value="admin">Admin</option>
+                        <option value="user">User</option>
+                    </select>
+                </label>
             </div>
+            <p id="userManageError" class="panel-message" role="status" aria-live="polite"></p>
+            <p id="user-count" role="status">Loading accounts...</p>
+            <div class="table-container" role="region" aria-label="User accounts" tabindex="0">
+                <table class="management-table">
+                    <thead><tr>
+                        <th scope="col">Username</th>
+                        <th scope="col">Role</th>
+                        <th scope="col">Change role</th>
+                        <th scope="col">Delete</th>
+                    </tr></thead>
+                    <tbody id="user-box"></tbody>
+                </table>
+            </div>
+            <p class="panel-note">At least one administrator must remain. Accounts with queue history cannot be deleted.</p>
         </section>
+    </main>
+    <template id="user-card">
+        <tr class="user">
+            <th scope="row" class="username name-cell"></th>
+            <td><span class="role status-badge"></span></td>
+            <td>
+                <button type="button" data-action="promote">Make admin</button>
+                <button type="button" data-action="demote">Make user</button>
+            </td>
+            <td><button type="button" data-action="delete" class="delete-button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg>Delete</button></td>
+        </tr>
     </template>
-
-
-    <section id="user-box" class ="user-box">
-        
-    </section>
-
-    <a href="../logout.html">Logout</a>
+    <footer class="admin-footer"><a href="../logout.html">Logout</a></footer>
 </body>
 </html>

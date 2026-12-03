@@ -1,111 +1,116 @@
 const container = document.querySelector('#user-box');
 const tpl = document.querySelector('#user-card');
-const errorElement = document.getElementById("userManageError");
-const LOGIN_PAGE = "../LogIn/queue-login.html";
+const errorElement = document.getElementById('userManageError');
+const searchInput = document.getElementById('user-search');
+const roleFilter = document.getElementById('user-role-filter');
+const countElement = document.getElementById('user-count');
+const LOGIN_PAGE = '../LogIn/queue-login.html';
+let users = [];
+let busy = false;
 
-function denyAccess()
-{
-    console.log("Permission denied, get off my webpage!");
+function denyAccess() {
     window.location.replace(LOGIN_PAGE);
 }
 
-async function renderUsers()
-{
-    const userList = await accountStorage.getUserList();
-    if (userList === false) return denyAccess();   // not an admin (or session ended)
-
-    const users = [...userList];
-    // look up every role in parallel instead of one request per check
-    const adminFlags = await Promise.all(users.map(user => accountStorage.isAdmin(user)));
-
-    const frag = document.createDocumentFragment();
-
-    users.forEach((user, i) =>
-    {
-        const isAdmin = adminFlags[i];
-        const node = tpl.content.cloneNode(true);
-
-        node.querySelector('.user').dataset.username = user;
-
-        node.querySelector('.username').textContent = user;
-        node.querySelector('.role').textContent = isAdmin ? 'admin' : 'user';
-
-        node.querySelector('[data-action="promote"]').hidden = isAdmin;
-        node.querySelector('[data-action="demote"]').hidden = !isAdmin;
-
-        frag.appendChild(node);
-    });
-
-    container.replaceChildren(frag);
+function setBusy(value) {
+    busy = value;
+    searchInput.disabled = value;
+    roleFilter.disabled = value;
+    for (const button of container.querySelectorAll('button')) button.disabled = value;
+    container.setAttribute('aria-busy', String(value));
 }
 
-const actions = {
-    delete: async user => {
-        if (!confirm(`Delete ${user}?`)) return;
+function renderUsers() {
+    const query = searchInput.value.trim().toLowerCase();
+    const visibleUsers = users.filter(user => user.username.toLowerCase().includes(query)
+        && (roleFilter.value === 'all' || user.role === roleFilter.value));
+    const fragment = document.createDocumentFragment();
+    for (const user of visibleUsers) {
+        const node = tpl.content.cloneNode(true);
+        node.querySelector('.user').dataset.username = user.username;
+        node.querySelector('.username').textContent = user.username;
+        const badge = node.querySelector('.role');
+        badge.textContent = user.role === 'admin' ? 'Admin' : 'User';
+        badge.classList.toggle('is-filled', user.role === 'admin');
+        node.querySelector('[data-action="promote"]').hidden = user.role === 'admin';
+        node.querySelector('[data-action="demote"]').hidden = user.role !== 'admin';
+        for (const button of node.querySelectorAll('button')) {
+            button.disabled = busy;
+            button.setAttribute('aria-label', `${button.textContent.trim()}: ${user.username}`);
+        }
+        fragment.appendChild(node);
+    }
+    if (!visibleUsers.length) {
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
+        cell.colSpan = 4;
+        cell.className = 'empty-cell';
+        cell.textContent = users.length ? 'No accounts match these filters.' : 'No accounts available.';
+        row.appendChild(cell);
+        fragment.appendChild(row);
+    }
+    container.replaceChildren(fragment);
+    countElement.textContent = `Showing ${visibleUsers.length} of ${users.length} accounts`;
+}
 
-        if (await accountStorage.removeAccount(user))
-        {
-            await renderUsers();
-        }
-        else
-        {
-            // the server explains some failures (e.g. the account has queue history)
-            errorElement.textContent = accountStorage.lastError
-                || "Cannot delete user, if user is admin, ensure there is more than one admin";
-        }
-    },
-    promote: async user => {
-        if (await accountStorage.addAdmin(user))
-        {
-            await renderUsers();
-        }
-        else
-        {
-            errorElement.textContent = accountStorage.lastError || "Could not promote user.";
-        }
-    },
-    demote: async user => {
-        if (await accountStorage.removeAdmin(user))
-        {
-            await renderUsers();
-        }
-        else
-        {
-            errorElement.textContent = accountStorage.lastError
-                || "Cannot demote admin, please ensure there is more than one admin before demoting";
-        }
-    },
+async function loadUsers() {
+    const userList = await accountStorage.getUserList();
+    if (userList === false) {
+        container.replaceChildren();
+        countElement.textContent = 'Account data unavailable.';
+        if (!(await accountStorage.isCurrentUserAdmin())) denyAccess();
+        throw new Error(accountStorage.lastError || 'Could not load accounts.');
+    }
+    const usernames = [...userList];
+    const adminFlags = await Promise.all(usernames.map(user => accountStorage.isAdmin(user)));
+    users = usernames.map((username, index) => ({username, role: adminFlags[index] ? 'admin' : 'user'}));
+    renderUsers();
+}
+
+searchInput.addEventListener('input', renderUsers);
+roleFilter.addEventListener('change', renderUsers);
+
+const actions = {
+    delete: user => accountStorage.removeAccount(user),
+    promote: user => accountStorage.addAdmin(user),
+    demote: user => accountStorage.removeAdmin(user),
 };
 
-(async () =>
-{
-    if (!(await accountStorage.isCurrentUserAdmin()))
-    {
-        return denyAccess();
+container.addEventListener('click', async event => {
+    const button = event.target.closest('button[data-action]');
+    if (!button || button.disabled || busy) return;
+    const action = button.dataset.action;
+    const username = button.closest('.user').dataset.username;
+    if (!actions[action]) return;
+    if (action === 'delete' && !confirm(`Delete ${username}?`)) return;
+    setBusy(true);
+    errorElement.textContent = '';
+    try {
+        if (!(await accountStorage.isCurrentUserAdmin())) return denyAccess();
+        if (!(await actions[action](username))) {
+            throw new Error(accountStorage.lastError || 'The account could not be updated.');
+        }
+        errorElement.textContent = action === 'delete' ? `${username} was deleted.`
+            : `${username} is now ${action === 'promote' ? 'an admin' : 'a user'}.`;
+        // Preserve the selected search and role filter after an account changes.
+        try { await loadUsers(); }
+        catch (error) { errorElement.textContent += ` Refresh failed: ${error.message}`; }
+    } catch (error) {
+        errorElement.textContent = error.message || 'The account could not be updated.';
+    } finally {
+        setBusy(false);
     }
+});
 
-    container.addEventListener('click', async (e) => {
-        const btn = e.target.closest('button[data-action]');
-        if (!btn || btn.disabled) return;
-
-        if (!(await accountStorage.isCurrentUserAdmin()))
-        {
-            return denyAccess();
-        }
-
-        const username = btn.closest('.user').dataset.username;
-
-        errorElement.textContent = "";
-        btn.disabled = true;           // prevent double-clicks while the request runs
-        try
-        {
-            await actions[btn.dataset.action]?.(username);
-        }
-        finally
-        {
-            btn.disabled = false;      // no effect if renderUsers already replaced the buttons
-        }
-    });
-
-    await renderUsers();
+(async () => {
+    setBusy(true);
+    try {
+        if (!(await accountStorage.isCurrentUserAdmin())) return denyAccess();
+        await loadUsers();
+    } catch (error) {
+        errorElement.textContent = error.message || 'Could not load accounts.';
+        countElement.textContent = 'Account data unavailable.';
+    } finally {
+        setBusy(false);
+    }
 })();

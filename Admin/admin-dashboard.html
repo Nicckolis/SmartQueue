@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="admin.css">
     <script src="../auth.js"></script>
     <script type="module" src="admin-shared.js"></script>
+    <link rel="stylesheet" href="admin-layouts.css">
 </head>
 
 
@@ -17,36 +18,51 @@
     <h1>Queue<span class="smart">Smart</span></h1>
     <h2>Admin Dashboard</h2>
 
-    <nav>
-        <a href="admin-dashboard.html">Admin Dashboard</a>
-        <a href="../ServiceManagement/service-management.html">Service Management</a>
-        <a href="queue-management.html">Queue Management</a>
-        <a href="user-management.html">User Management</a>
-        <a href="reports.html">Reports</a>
+    <nav class="admin-nav" aria-label="Administrator navigation">
+        <a href="admin-dashboard.html" aria-current="page">
+            <svg aria-hidden="true" focusable="false"><use href="../Admin/admin-icons.svg#dashboard"></use></svg>
+            <span>Admin Dashboard</span>
+        </a>
+        <a href="../ServiceManagement/service-management.html">
+            <svg aria-hidden="true" focusable="false"><use href="../Admin/admin-icons.svg#services"></use></svg>
+            <span>Service Management</span>
+        </a>
+        <a href="queue-management.html">
+            <svg aria-hidden="true" focusable="false"><use href="../Admin/admin-icons.svg#queue"></use></svg>
+            <span>Queue Management</span>
+        </a>
+        <a href="user-management.html">
+            <svg aria-hidden="true" focusable="false"><use href="../Admin/admin-icons.svg#users"></use></svg>
+            <span>User Management</span>
+        </a>
+        <a href="reports.html">
+            <svg aria-hidden="true" focusable="false"><use href="../Admin/admin-icons.svg#reports"></use></svg>
+            <span>Reports</span>
+        </a>
     </nav>
 
-    <p id="message" role="status"></p>
-
-    <section class="admin-box">
-        <h3>Available Services</h3>
-
-        <div class="table-container">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Service</th>
-                        <th>People Waiting</th>
-                        <th>Queue Status</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-
-                <tbody id="dashboard-services"></tbody>
-            </table>
-        </div>
-    </section>
+    <main class="management-layout">
+        <p id="message" class="page-message" role="status"></p>
+        <section class="admin-box management-panel" aria-labelledby="services-heading">
+            <header class="panel-heading">
+                <h3 id="services-heading">Available Services</h3>
+                <p>Review waiting counts and open or close service queues.</p>
+            </header>
+            <p id="dashboard-summary" class="panel-summary" aria-live="polite">Loading services...</p>
+            <div class="table-container" role="region" aria-label="Service queues" tabindex="0">
+                <table class="management-table">
+                    <thead><tr>
+                        <th scope="col">Service</th>
+                        <th scope="col" class="numeric">People waiting</th>
+                        <th scope="col">Queue status</th>
+                        <th scope="col">Action</th>
+                    </tr></thead>
+                    <tbody id="dashboard-services"></tbody>
+                </table>
+            </div>
+            <p class="panel-note">Closing a queue stops new joins. People already waiting keep their place.</p>
+        </section>
+    </main>
+    <footer class="admin-footer"><a href="../logout.html">Logout</a></footer>
 </body>
-
-<a href="../logout.html">Logout</a>
-
 </html>
