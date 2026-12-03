@@ -81,6 +81,8 @@ and testing instructions.
 
 On **Join Queue**, select an open service and click **Suggest a less busy time** before joining.
 
-Each time someone joins, QueueSmart records how many people were ahead of them. The PHP backend compares the past 12 weeks of MySQL records for that service, grouped by weekday and hour. It suggests the time with the shortest line on average and shows how it compares with the busiest time.
+- **What makes it smart?** QueueSmart groups the selected service’s visits from the past 12 weeks by weekday and hour. It recommends the time slot with the fewest people ahead on average and shows the busiest slot for comparison.
+- **How does it help users?** The estimated wait tells users how long they might wait if they join now. The quieter-time suggestion helps users with flexible schedules choose when to come back.
+- **How does it integrate with the queue?** Each successful join saves the number of people ahead (`position - 1`) in the existing MySQL `QueueEntry` table. The Join Queue page calls `Backend/quieter-time.php` to read those records and display a suggestion before the user commits to joining.
 
-A comparison needs at least two time slots, each with at least three recorded visits across two or more dates. If all qualifying times have the same average, it reports that no hour stands out.
+A recommendation requires at least two time slots, each with at least three measured visits across two or more dates. If there is too little history, the page says more visits are needed. If all qualifying slots have the same average, it says no hour stands out.
