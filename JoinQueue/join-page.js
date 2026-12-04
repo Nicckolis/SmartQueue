@@ -37,12 +37,22 @@ function quietHour(slot) {
     const days = ["Mondays", "Tuesdays", "Wednesdays", "Thursdays",
                   "Fridays", "Saturdays", "Sundays"];
 
-    const hourLabel = value => {
-        const hour = value % 24;
-        return `${hour % 12 || 12} ${hour < 12 ? "a.m." : "p.m."}`;
-    };
+    const start = slot.hour;
+    const end = (start + 1) % 24;
+    const startPeriod = start < 12 ? "a.m." : "p.m.";
+    const endPeriod = end < 12 ? "a.m." : "p.m.";
+    const startHour = start % 12 || 12;
+    const endHour = end % 12 || 12;
 
-    return `${days[slot.weekday]}, ${hourLabel(slot.hour)}–${hourLabel(slot.hour + 1)}`;
+    const startLabel = startPeriod === endPeriod
+        ? startHour
+        : `${startHour} ${startPeriod}`;
+
+    return `${days[slot.weekday]}, ${startLabel}–${endHour} ${endPeriod}`;
+}
+
+function peopleAhead(count) {
+    return `${count} ${count === 1 ? "person" : "people"} ahead`;
 }
 
 async function showQuieterTime() {
@@ -73,12 +83,23 @@ async function showQuieterTime() {
                 `No hour stands out for ${selected.name}; past visits had similar lines.`;
         } else if (data.status === "suggested" && data.suggestion && data.comparison) {
             const best = data.suggestion;
-            const other = data.comparison;
+            const peak = data.comparison;
+            const clockLabel = data.clock === "queue server time" ? "Local time" : data.clock;
 
-            quietResult.textContent =
-                `${selected.name}: try ${quietHour(best)} (${data.clock}). ` +
-                `Average number ahead: ${best.averageAhead} across ${best.visits} visits, ` +
-                `compared with ${other.averageAhead} on ${quietHour(other)} (past 12 weeks).`;
+            const heading = document.createElement("strong");
+            heading.textContent = `Best time: ${quietHour(best)}`;
+
+            const footer = document.createElement("small");
+            footer.textContent = `${selected.name} · Last 12 weeks · ${clockLabel}`;
+
+            quietResult.replaceChildren(
+                heading,
+                ` (~${best.averageAhead} ahead · ${best.visits} visits)`,
+                document.createElement("br"),
+                `Peak: ${quietHour(peak)} (~${peak.averageAhead} ahead)`,
+                document.createElement("br"),
+                footer
+            );
         } else {
             throw new Error("The server returned an unexpected recommendation.");
         }
