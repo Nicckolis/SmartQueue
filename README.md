@@ -68,27 +68,6 @@ Keep the terminal open and visit [QueueSmart Login](http://localhost:8000/LogIn/
 - **Restart in the same terminal** by running `php -S localhost:8000` again.
 - **Restart in a new terminal** by repeating [Start the app](#start-the-app). Your database stays saved.
 
-## Queue management
-
-On **Queue Management**, choose **All services** or one service to view its waiting users.
-Positions and wait estimates always refer to the shared queue. **Serve Next Overall**
-always serves the first person in the shared queue, regardless of the selected service.
-
-**Move Up/Down** swaps a person with the previous/next person in the selected view.
-In a service view, people from other services keep their positions. Manual moves
-persist after refresh and do not change the recorded join time. New arrivals still
-use their service's priority and arrival order; manually moved visits keep their
-assigned ordering slots. **Remove** ends the waiting visit, notifies the user, and
-preserves the visit in history and reports.
-
-## Administrator reports
-
-Choose **Reports** in the admin navigation to review users and their queue
-history, service activity, and queue usage statistics. Filter by join date or
-service, then export summary, users, services, or history as PDF. Only signed-in
-administrators can access report data and exports. See the
-[reporting guide](tests/reports/README.md) for metric definitions, API details,
-and testing instructions.
 
 ## Smart feature — Suggest a Quieter Time
 
