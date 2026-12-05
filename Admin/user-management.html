@@ -45,8 +45,8 @@
                 <p>View user roles and manage account access.</p>
             </header>
             <div class="user-filters">
-                <label>Search by username
-                    <input type="search" id="user-search" placeholder="Search by username" autocomplete="off" disabled>
+                <label>Search by name or username
+                    <input type="search" id="user-search" placeholder="Search by name or username" autocomplete="off" disabled>
                 </label>
                 <label>Filter by role
                     <select id="user-role-filter" disabled>
@@ -61,7 +61,7 @@
             <div class="table-container" role="region" aria-label="User accounts" tabindex="0">
                 <table class="management-table">
                     <thead><tr>
-                        <th scope="col">Username</th>
+                        <th scope="col">Name / Username</th>
                         <th scope="col">Role</th>
                         <th scope="col">Change role</th>
                         <th scope="col">Delete</th>
@@ -74,7 +74,7 @@
     </main>
     <template id="user-card">
         <tr class="user">
-            <th scope="row" class="username name-cell"></th>
+            <th scope="row" class="name-cell"><span class="user-name"></span><span class="username account-username"></span></th>
             <td><span class="role status-badge"></span></td>
             <td>
                 <button type="button" data-action="promote">Make admin</button>

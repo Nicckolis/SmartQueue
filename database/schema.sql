@@ -71,6 +71,9 @@ CREATE TABLE QueueEntry (
     joined_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     completed_at DATETIME NULL DEFAULT NULL,
     people_ahead_at_join INT UNSIGNED NULL DEFAULT NULL,
+    -- Manual moves swap sorting slots, preserving the actual join timestamps.
+    queue_priority_override TINYINT UNSIGNED NULL DEFAULT NULL,
+    queue_order_override BIGINT NULL DEFAULT NULL,
 
     -- A user can have only one waiting visit across all services. Completed visits
     -- generate NULL, allowing the same user to keep history and join again later.
@@ -85,6 +88,11 @@ CREATE TABLE QueueEntry (
     KEY ix_entry_queue_joined (queue_id, joined_at),
     CONSTRAINT fk_entry_queue FOREIGN KEY (queue_id) REFERENCES `Queue` (queue_id),
     CONSTRAINT fk_entry_user FOREIGN KEY (user_id) REFERENCES UserCredentials (user_id),
+    CONSTRAINT chk_queue_order_override CHECK (
+        (queue_priority_override IS NULL AND queue_order_override IS NULL) OR
+        (queue_priority_override IS NOT NULL AND queue_order_override IS NOT NULL
+         AND queue_priority_override BETWEEN 1 AND 3 AND queue_order_override > 0)
+    ),
     CONSTRAINT chk_visit_completion CHECK (
         (status = 'waiting' AND completed_at IS NULL) OR
         (status IN ('served', 'left', 'removed', 'no_show')
@@ -125,6 +133,8 @@ JOIN `Queue` AS q ON q.queue_id = e.queue_id
 JOIN Service AS s ON s.service_id = q.service_id
 WHERE e.status = 'waiting'
 WINDOW line_order AS (
-    ORDER BY CASE s.priority WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END,
+    ORDER BY COALESCE(e.queue_priority_override,
+                 CASE s.priority WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END),
+             COALESCE(e.queue_order_override, e.entry_id),
              e.entry_id
 );

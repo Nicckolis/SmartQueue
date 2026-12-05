@@ -112,6 +112,13 @@ class AccountManager
         return res.users.values();
     }
  
+    // Administrator account details, including the saved profile name.
+    async getUserDetails()
+    {
+        const res = await this.#call("getUserList", {});
+        return res.ok === true ? res.details : false;
+    }
+
     async logout()
     {
         await this.removeCurrentUser();

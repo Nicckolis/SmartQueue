@@ -43,8 +43,8 @@ function handleLeaveQueueRequest(
 
         return [200, leaveQueue($openDb(), $userId)];
     } catch (Throwable $error) {
-        if ($error instanceof QueueActionException && $error->getCode() === 401) {
-            return [401, ['error' => $error->getMessage()]];
+        if ($error instanceof QueueActionException && in_array($error->getCode(), [401, 409], true)) {
+            return [$error->getCode(), ['error' => $error->getMessage()]];
         }
         error_log('QueueSmart leave: ' . $error->getMessage());
         return [500, ['error' => 'Could not leave the queue right now.']];

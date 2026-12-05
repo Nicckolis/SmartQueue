@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/queue-order-lock.php';
 
 // Application error codes and future endpoints translate them
 class ServiceActionException extends RuntimeException {}
@@ -118,8 +119,10 @@ function updateService(PDO $db, callable $requireAdmin, int $serviceId, mixed $i
     if ($db->inTransaction()) {
         throw new LogicException('updateService must start its own transaction.');
     }
-    $db->beginTransaction();
+    $queueLock = acquireQueueOrderLock($db);
+    if ($queueLock === null) { throw new ServiceActionException('The queue is being updated. Please try again.', 409); }
     try {
+        $db->beginTransaction();
         $lock = $db->prepare('SELECT service_id FROM Service WHERE service_id = ? FOR UPDATE');
         $lock->execute([$serviceId]);
         if ($lock->fetchColumn() === false) {
@@ -140,6 +143,8 @@ function updateService(PDO $db, callable $requireAdmin, int $serviceId, mixed $i
             $db->rollBack();
         }
         throw $error;
+    } finally {
+        releaseQueueOrderLock($db, $queueLock);
     }
 }
 

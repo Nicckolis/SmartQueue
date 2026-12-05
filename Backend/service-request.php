@@ -9,7 +9,8 @@ function handleServiceRequest(string $action, string $method, string $contentTyp
     string|false $rawBody, callable $readUserId, callable $openDb): array
 {
     $methods = ['list' => 'GET', 'create' => 'POST', 'update' => 'POST',
-        'queue' => 'GET', 'set-open' => 'POST', 'serve-next' => 'POST'];
+        'queue' => 'GET', 'set-open' => 'POST', 'serve-next' => 'POST',
+        'move-user' => 'POST', 'remove-user' => 'POST'];
     if (!isset($methods[$action])) { return [404, ['error' => 'Unknown operation.']]; }
     if ($method !== $methods[$action]) { return [405, ['error' => 'Use ' . $methods[$action] . ' for this operation.']]; }
     try {
@@ -30,7 +31,9 @@ function handleServiceRequest(string $action, string $method, string $contentTyp
             $allowed = match ($action) {
                 'create' => ['name', 'description', 'expectedDuration', 'priority'],
                 'update' => ['serviceId', 'name', 'description', 'expectedDuration', 'priority'],
-                'set-open' => ['serviceId', 'isOpen'], default => []
+                'set-open' => ['serviceId', 'isOpen'],
+                'move-user' => ['entryId', 'direction', 'serviceId', 'neighborEntryId'],
+                'remove-user' => ['entryId'], default => []
             };
             if (array_diff(array_keys($data), $allowed) || array_diff($allowed, array_keys($data))) {
                 return [400, ['error' => 'Send only the required fields for this operation.']];
@@ -39,6 +42,14 @@ function handleServiceRequest(string $action, string $method, string $contentTyp
                 return [400, ['error' => 'serviceId must be a positive JSON integer.']];
             }
             if ($action === 'set-open' && !is_bool($data['isOpen'])) { return [400, ['error' => 'isOpen must be true or false.']]; }
+            if (in_array($action, ['move-user', 'remove-user'], true) && (!is_int($data['entryId']) || $data['entryId'] < 1)) {
+                return [400, ['error' => 'entryId must be a positive JSON integer.']];
+            }
+            if ($action === 'move-user' && (!in_array($data['direction'], ['up', 'down'], true)
+                || !is_int($data['neighborEntryId']) || $data['neighborEntryId'] < 1
+                || ($data['serviceId'] !== null && (!is_int($data['serviceId']) || $data['serviceId'] < 1)))) {
+                return [400, ['error' => 'Use up or down, a positive neighborEntryId, and a positive serviceId or null.']];
+            }
             if (in_array($action, ['create', 'update'], true)) { validateServiceInput($data); }
         }
         $db = $openDb();
@@ -47,6 +58,8 @@ function handleServiceRequest(string $action, string $method, string $contentTyp
             'create' => [201, ['service' => createService($db, $admin, $data)]],
             'update' => [200, ['service' => updateService($db, $admin, $data['serviceId'], $data)]],
             'set-open' => [200, ['service' => setServiceOpen($db, $admin, $data['serviceId'], $data['isOpen'])]],
+            'move-user' => [200, ['moved' => moveQueueUser($db, $admin, $data['entryId'], $data['direction'], $data['serviceId'], $data['neighborEntryId'])]],
+            'remove-user' => [200, ['removed' => removeQueueUser($db, $admin, $data['entryId'])]],
             'serve-next' => [200, ['served' => serveNextUser($db, $admin,
                 static function (PDO $db, array $served, array $remaining): void {
                     // Save the alerts before Serve Next commits the changes

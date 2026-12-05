@@ -22,12 +22,13 @@ function setBusy(value) {
 
 function renderUsers() {
     const query = searchInput.value.trim().toLowerCase();
-    const visibleUsers = users.filter(user => user.username.toLowerCase().includes(query)
+    const visibleUsers = users.filter(user => `${user.name} ${user.username}`.toLowerCase().includes(query)
         && (roleFilter.value === 'all' || user.role === roleFilter.value));
     const fragment = document.createDocumentFragment();
     for (const user of visibleUsers) {
         const node = tpl.content.cloneNode(true);
         node.querySelector('.user').dataset.username = user.username;
+        node.querySelector('.user-name').textContent = user.name || 'Name not provided';
         node.querySelector('.username').textContent = user.username;
         const badge = node.querySelector('.role');
         badge.textContent = user.role === 'admin' ? 'Admin' : 'User';
@@ -54,16 +55,18 @@ function renderUsers() {
 }
 
 async function loadUsers() {
-    const userList = await accountStorage.getUserList();
+    const userList = await accountStorage.getUserDetails();
     if (userList === false) {
         container.replaceChildren();
         countElement.textContent = 'Account data unavailable.';
         if (!(await accountStorage.isCurrentUserAdmin())) denyAccess();
         throw new Error(accountStorage.lastError || 'Could not load accounts.');
     }
-    const usernames = [...userList];
-    const adminFlags = await Promise.all(usernames.map(user => accountStorage.isAdmin(user)));
-    users = usernames.map((username, index) => ({username, role: adminFlags[index] ? 'admin' : 'user'}));
+    users = userList.map(user => ({
+        username: user.username,
+        role: user.role,
+        name: [user.first_name, user.last_name].map(part => (part || '').trim()).filter(Boolean).join(' '),
+    }));
     renderUsers();
 }
 

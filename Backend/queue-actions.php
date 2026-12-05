@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/queue-action-exception.php';
 require_once __DIR__ . '/notification-actions.php';
 require_once __DIR__ . '/queue-status-actions.php';
+require_once __DIR__ . '/queue-order-lock.php';
 
 // The PDO connection must use PDO::ERRMODE_EXCEPTION.
 // This function starts and finishes its own transaction.
@@ -22,9 +23,10 @@ function joinQueue(PDO $db, int $userId, int $serviceId): array
         throw new LogicException('joinQueue must start its own transaction.');
     }
 
-    $db->beginTransaction();
-
+    $queueLock = acquireQueueOrderLock($db);
+    if ($queueLock === null) { throw new QueueActionException('The queue is being updated. Please try again.', 409); }
     try {
+        $db->beginTransaction();
         // Confirm the user exists and prevent deletion during this join.
         $userStatement = $db->prepare(
             'SELECT user_id FROM UserCredentials
@@ -139,6 +141,8 @@ function joinQueue(PDO $db, int $userId, int $serviceId): array
         }
 
         throw $error;
+    } finally {
+        releaseQueueOrderLock($db, $queueLock);
     }
 }
 
@@ -153,9 +157,10 @@ function leaveQueue(PDO $db, int $userId): array
         throw new LogicException('leaveQueue must start its own transaction.');
     }
 
-    $db->beginTransaction();
-
+    $queueLock = acquireQueueOrderLock($db);
+    if ($queueLock === null) { throw new QueueActionException('The queue is being updated. Please try again.', 409); }
     try {
+        $db->beginTransaction();
         $userStatement = $db->prepare(
             'SELECT user_id FROM UserCredentials
              WHERE user_id = ? FOR SHARE'
@@ -231,6 +236,8 @@ function leaveQueue(PDO $db, int $userId): array
         }
 
         throw $error;
+    } finally {
+        releaseQueueOrderLock($db, $queueLock);
     }
 }
 

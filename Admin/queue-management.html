@@ -44,29 +44,36 @@
             <header class="panel-heading">
                 <h3 id="queue-heading">Current Queue</h3>
                 <p>One shared waiting line across all services.</p>
-                <p>Ordered by service priority, then arrival time.</p>
+                <p>Default order follows service priority and arrival time. Administrators can adjust the order.</p>
             </header>
+            <div class="queue-view-filter">
+                <label for="queue-service">View queue</label>
+                <select id="queue-service" disabled><option value="">All services (complete queue)</option></select>
+                <button type="button" id="refresh-queue">Refresh Queue</button>
+            </div>
             <div class="queue-toolbar">
                 <p id="queue-status" aria-live="polite">Loading queue...</p>
-                <button type="button" id="serve-next" disabled>Serve Next User</button>
+                <button type="button" id="serve-next" disabled>Serve Next Overall</button>
             </div>
             <div id="next-in-line" class="next-in-line" hidden>
-                <span class="next-label">NEXT IN LINE</span>
+                <span class="next-label">NEXT IN SHARED QUEUE</span>
                 <span id="next-user"></span>
             </div>
             <div class="table-container" role="region" aria-label="Current waiting line" tabindex="0">
                 <table class="management-table">
                     <thead><tr>
-                        <th scope="col" class="numeric">Position</th>
-                        <th scope="col" class="numeric">User ID</th>
+                        <th scope="col" class="numeric">Shared position</th>
+                        <th scope="col">Person</th>
                         <th scope="col">Service</th>
                         <th scope="col" class="numeric">Estimated wait</th>
+                        <th scope="col">Actions</th>
                     </tr></thead>
                     <tbody id="queue-list"></tbody>
                 </table>
             </div>
             <p id="empty-queue" class="panel-summary" hidden>No users are waiting.</p>
-            <p class="panel-note">Serve Next marks the first person as served and updates the waiting line.</p>
+            <p class="panel-note">Serve Next Overall always serves the first person in the complete shared queue, even when a service is selected. Positions and wait estimates also refer to the shared queue.</p>
+            <p class="panel-note">Move Up/Down swaps a person with the previous/next person shown in this view. Remove ends the waiting visit and keeps it in history.</p>
         </section>
     </main>
     <footer class="admin-footer"><a href="../logout.html">Logout</a></footer>

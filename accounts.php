@@ -339,7 +339,9 @@ try {
  
         case 'getUserList': {
             requireAdmin();
-            $rows = db()->query('SELECT username, `role` FROM UserCredentials ORDER BY username')->fetchAll();
+            $rows = db()->query('SELECT c.username, c.`role`, p.first_name, p.last_name
+                FROM UserCredentials c LEFT JOIN UserProfile p ON p.user_id = c.user_id
+                ORDER BY c.username')->fetchAll();
             respond(['ok' => true, 'users' => array_column($rows, 'username'), 'details' => $rows]);
         }
  
